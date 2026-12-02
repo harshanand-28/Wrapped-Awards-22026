@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   addParticipant,
@@ -56,12 +57,13 @@ describe("row level security", () => {
       commentary: "test",
       explanation: "test",
     });
-    await admin.from("invitation_tokens").insert({
+    const { error: tokenError } = await admin.from("invitation_tokens").insert({
       ceremony_id: ceremonyA.id,
       kind: "group",
-      token_hash: "a".repeat(64),
+      token_hash: createHash("sha256").update(randomUUID()).digest("hex"),
       display_token: "secret-token",
     });
+    if (tokenError) throw tokenError;
     await admin.from("ceremony_live_state").insert({ ceremony_id: ceremonyA.id });
   });
 
