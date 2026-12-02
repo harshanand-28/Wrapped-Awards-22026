@@ -161,6 +161,7 @@ export async function removeParticipantAction(ceremonyId: string, participantId:
     const { error } = await db.from("participants").delete().eq("id", p.id);
     if (error) throw error;
     if (ceremony.awards_generated_at) await resetUnlockedAwards(ceremony.id);
+    await db.rpc("prune_music_catalog", { p_ceremony_id: ceremony.id });
     await audit(ceremony.id, user.id, "participant.removed", { participantId: p.id, displayName: p.display_name });
     revalidatePath(`/ceremony/${ceremony.slug}/host`);
     return ok(undefined, `${p.display_name} was removed and their data deleted.`);

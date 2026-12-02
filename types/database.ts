@@ -499,6 +499,9 @@ isOneToOne: false
                            },
 "owns_submission":
 { Args: { "p_submission_id": string }; Returns: boolean
+                           },
+"prune_music_catalog":
+{ Args: { "p_ceremony_id": string }; Returns: undefined
                            }
           }
           Enums: {

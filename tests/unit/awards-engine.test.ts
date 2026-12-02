@@ -129,16 +129,18 @@ describe("scalar awards", () => {
     expect(winnerIds(r)).toEqual(["ben"]);
   });
 
-  it("excludes self-reported values when the host requires verification, unless host-verified", () => {
+  it("in strict mode uses only host-verified or authorised data (screenshots are attestation, not proof)", () => {
     const people = [
       person("ana", { stats: { listeningMinutes: stat(90000, "user_provided") } }),
       person("ben", { stats: { listeningMinutes: stat(40000, "user_provided") }, hostVerified: true }),
-      person("cy", { stats: { listeningMinutes: stat(30000) } }),
+      person("cy", { stats: { listeningMinutes: stat(95000, "screenshot_confirmed") } }),
+      person("dee", { stats: { listeningMinutes: stat(30000, "authorised_source") } }),
     ];
     const strict = award(runAwardsEngine(input(people, { allowSelfReported: false })), "main_character");
     expect(winnerIds(strict)).toEqual(["ben"]);
+    expect(strict.coverage.eligible).toBe(2);
     const relaxed = award(runAwardsEngine(input(people, { allowSelfReported: true })), "main_character");
-    expect(winnerIds(relaxed)).toEqual(["ana"]);
+    expect(winnerIds(relaxed)).toEqual(["cy"]);
   });
 
   it("never renders commentary with an unsupported claim", () => {

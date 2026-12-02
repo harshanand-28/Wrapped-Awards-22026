@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Circle, ClipboardList, Lock, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/shared/badge";
 import { Notice } from "@/components/shared/notice";
@@ -90,7 +91,12 @@ export default async function HostDashboard({ params, searchParams }: { params: 
                           {s && s.validation_warnings.length ? <Badge tone="danger">{s.validation_warnings.length} warning{s.validation_warnings.length > 1 ? "s" : ""}</Badge> : null}
                         </div>
                       </div>
-                      <ParticipantActions ceremonyId={ceremony.id} participantId={p.id} name={p.display_name} isSelf={p.user_id === user.id} canRemove={!ceremony.awards_locked_at} />
+                      <div className="flex flex-wrap items-start gap-2 sm:justify-end">
+                        <Link href={`/ceremony/${slug}/host/participants/${p.id}`} className="inline-flex h-9 items-center rounded-full border border-gold/50 px-4 text-sm font-semibold text-gold-light hover:bg-gold/10">
+                          Review
+                        </Link>
+                        <ParticipantActions ceremonyId={ceremony.id} participantId={p.id} name={p.display_name} isSelf={p.user_id === user.id} canRemove={!ceremony.awards_locked_at} />
+                      </div>
                     </li>
                   );
                 })}

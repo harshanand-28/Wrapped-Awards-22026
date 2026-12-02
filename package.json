@@ -13,11 +13,13 @@
     "test:e2e": "playwright test --trace off",
     "db:start": "supabase start -x studio,edge-runtime,logflare,vector,imgproxy,supavisor",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > types/database.ts"
+    "db:types": "supabase gen types typescript --local > types/database.ts",
+    "postinstall": "node scripts/copy-ocr-assets.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "framer-motion": "^14.14.0",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.86.0",

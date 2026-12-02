@@ -60,7 +60,7 @@ export function SettingsForm({ ceremony }: { ceremony: Ceremony }) {
       <section className="panel space-y-5 p-6">
         <h2 className="font-display text-2xl">Data & privacy</h2>
         <Checkbox id="allowSelfReported" name="allowSelfReported" defaultChecked={ceremony.allow_self_reported}
-          label="Count self-reported (manually typed) statistics in awards. If off, only confirmed screenshot data and submissions you verify are used." />
+          label="Count participant-reported statistics (typed in or confirmed from screenshots) in awards. If off, only submissions you have reviewed and marked verified are used." />
         <Checkbox id="showProfiles" name="showProfiles" defaultChecked={ceremony.show_profiles}
           label="Let participants see each other's musical profiles (top artists and songs) after results are published." />
         <Checkbox id="showNominationsEarly" name="showNominationsEarly" defaultChecked={ceremony.show_nominations_early}

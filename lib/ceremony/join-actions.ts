@@ -100,6 +100,7 @@ export async function leaveCeremonyAction(ceremonyId: string): Promise<ActionRes
       await db.from("ceremonies").update({ awards_generated_at: null }).eq("id", ceremony.id);
     }
     await audit(ceremony.id, user.id, "participant.left", { participantId: participant.id });
+    await getAdminSupabase().rpc("prune_music_catalog", { p_ceremony_id: ceremony.id });
   } catch (err) {
     return toActionError(err);
   }
