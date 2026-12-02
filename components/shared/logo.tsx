@@ -33,7 +33,7 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
     <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="The Wrapped Awards 2026 — home">
       <LogoMark className="transition-transform duration-500 group-hover:rotate-[20deg]" />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[0.95rem] font-semibold tracking-[0.12em] text-snow">THE WRAPPED AWARDS</span>
+        <span className="whitespace-nowrap font-display text-[0.8rem] font-semibold tracking-[0.1em] text-snow sm:text-[0.95rem] sm:tracking-[0.12em]">THE WRAPPED AWARDS</span>
         <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.42em] text-gold">EDITION 2026</span>
       </span>
     </Link>

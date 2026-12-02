@@ -23,8 +23,10 @@ export async function SiteHeader({ variant = "marketing" }: { variant?: "marketi
             <ButtonLink href="/dashboard" variant="outline" size="sm">My ceremonies</ButtonLink>
           ) : (
             <>
-              <Link href="/login" className="rounded-full px-3 py-2 text-sm text-muted hover:text-snow">Sign in</Link>
-              <ButtonLink href="/register" size="sm" className="hidden sm:inline-flex">Get started</ButtonLink>
+              <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm text-muted hover:text-snow">Sign in</Link>
+              <span className="hidden sm:block">
+                <ButtonLink href="/register" size="sm">Get started</ButtonLink>
+              </span>
             </>
           )}
         </nav>
