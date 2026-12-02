@@ -8,6 +8,7 @@ import { Countdown } from "@/components/shared/countdown";
 import { Notice } from "@/components/shared/notice";
 import { StageBadge } from "@/components/dashboard/stage-badge";
 import { LeaveCeremonyButton } from "@/components/participant/leave-button";
+import { VotePanel } from "@/components/participant/vote-panel";
 import { AWARD_DEFINITIONS, GROUP_LABELS } from "@/lib/awards/catalog";
 import { loadParticipantPage } from "@/lib/ceremony/page-guards";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export default async function ParticipantDashboard({ params, searchParams }: { p
   const supabase = await getServerSupabase();
   const [{ data: submission }, { data: awards }, { data: nominations }] = await Promise.all([
     supabase.from("submissions").select("*").eq("participant_id", participant.id).maybeSingle(),
-    supabase.from("award_categories").select("award_key, enabled, status").eq("ceremony_id", ceremony.id).order("sort_order"),
+    supabase.from("award_categories").select("id, award_key, enabled, status, selection_mode").eq("ceremony_id", ceremony.id).order("sort_order"),
     supabase.from("nominations").select("award_id, participant_id, partner_participant_id, award_categories(award_key)").eq("ceremony_id", ceremony.id),
   ]);
   const { data: topArtists } = submission
@@ -34,6 +35,15 @@ export default async function ParticipantDashboard({ params, searchParams }: { p
     : { data: [] };
 
   const enabled = new Set((awards ?? []).filter((a) => a.enabled).map((a) => a.award_key));
+  const votingOpen = Boolean(ceremony.submissions_locked_at && !ceremony.awards_locked_at);
+  const voteAwards = votingOpen ? (awards ?? []).filter((a) => a.enabled && a.selection_mode === "participant_vote") : [];
+  const [{ data: myVotes }, { data: people }] = voteAwards.length
+    ? await Promise.all([
+        supabase.from("votes").select("award_id, nominee_participant_id").eq("voter_participant_id", participant.id),
+        supabase.from("participants").select("id, display_name").eq("ceremony_id", ceremony.id).order("display_name"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const lobbyOpen = Boolean(ceremony.awards_locked_at && ceremony.mode !== "self_paced" && !ceremony.live_started_at);
   const myNominations = (nominations ?? []).filter((n) => n.participant_id === participant.id || n.partner_participant_id === participant.id);
   const locked = Boolean(ceremony.submissions_locked_at);
   const isLive = Boolean(ceremony.live_started_at && !ceremony.live_ended_at);
@@ -66,6 +76,24 @@ export default async function ParticipantDashboard({ params, searchParams }: { p
         <div className="panel mb-8 flex flex-col items-start gap-4 border-pink/40 bg-energy/10 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3"><Radio className="size-6 animate-pulse text-pink" aria-hidden /><p className="font-display text-2xl">The ceremony is live now</p></div>
           <ButtonLink href={`/ceremony/${slug}/live`} variant="energy" size="lg">Take your seat</ButtonLink>
+        </div>
+      ) : null}
+      {lobbyOpen ? (
+        <div className="panel mb-8 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div><p className="font-display text-2xl">The stage is set</p><p className="text-sm text-muted">Join the lobby — the show starts when the host is ready.</p></div>
+          <ButtonLink href={`/ceremony/${slug}/live`} variant="outline" size="lg">Enter the lobby</ButtonLink>
+        </div>
+      ) : null}
+      {voteAwards.length ? (
+        <div className="mb-8">
+          <VotePanel
+            ceremonyId={ceremony.id}
+            candidates={(people ?? []).filter((p) => p.id !== participant.id).map((p) => ({ id: p.id, name: p.display_name }))}
+            ballots={voteAwards.map((a) => {
+              const def = AWARD_DEFINITIONS.find((d) => d.key === a.award_key)!;
+              return { key: a.award_key, name: def.name, description: def.description, current: myVotes?.find((v) => v.award_id === a.id)?.nominee_participant_id ?? null };
+            })}
+          />
         </div>
       ) : null}
       {published ? (

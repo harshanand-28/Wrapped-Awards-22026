@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Circle, ClipboardList, Lock, Trophy, Users
 import { Badge } from "@/components/shared/badge";
 import { Notice } from "@/components/shared/notice";
 import { ActionButton } from "@/components/shared/action-button";
+import { ButtonLink } from "@/components/shared/button";
 import { InvitePanel } from "@/components/host/invite-panel";
 import { ParticipantActions } from "@/components/host/participant-actions";
 import { loadHostPage } from "@/lib/ceremony/page-guards";
@@ -145,6 +146,11 @@ export default async function HostDashboard({ params, searchParams }: { params: 
                   Lock submissions
                 </ActionButton>
               )}
+              {locked ? (
+                <ButtonLink href={`/ceremony/${slug}/host/${ceremony.awards_locked_at ? "ceremony" : "awards"}`} className="mt-3 w-full">
+                  {ceremony.awards_locked_at ? "Go to the ceremony" : ceremony.awards_generated_at ? "Review awards" : "Calculate awards"}
+                </ButtonLink>
+              ) : null}
               {!locked && submitted < ceremony.min_participants ? (
                 <p className="mt-2 text-xs text-faint">Needs at least {ceremony.min_participants} completed submissions.</p>
               ) : null}

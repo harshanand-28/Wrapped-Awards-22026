@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"award_categories": {
                   Row: {
-                    "approved_at": string | null,"award_key": string,"ceremony_id": string,"created_at": string,"enabled": boolean,"id": string,"revealed_at": string | null,"selection_mode": string,"sort_order": number,"status": string,"unavailable_reason": string | null,"updated_at": string
+                    "approved_at": string | null,"award_key": string,"ceremony_id": string,"created_at": string,"enabled": boolean,"host_selection": Json | null,"id": string,"override": Json | null,"revealed_at": string | null,"selection_mode": string,"sort_order": number,"status": string,"unavailable_reason": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"award_key": string,"ceremony_id": string,"created_at"?: string,"enabled"?: boolean,"id"?: string,"revealed_at"?: string | null,"selection_mode": string,"sort_order": number,"status"?: string,"unavailable_reason"?: string | null,"updated_at"?: string
+                    "approved_at"?: string | null,"award_key": string,"ceremony_id": string,"created_at"?: string,"enabled"?: boolean,"host_selection"?: Json | null,"id"?: string,"override"?: Json | null,"revealed_at"?: string | null,"selection_mode": string,"sort_order": number,"status"?: string,"unavailable_reason"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "approved_at"?: string | null,"award_key"?: string,"ceremony_id"?: string,"created_at"?: string,"enabled"?: boolean,"id"?: string,"revealed_at"?: string | null,"selection_mode"?: string,"sort_order"?: number,"status"?: string,"unavailable_reason"?: string | null,"updated_at"?: string
+                    "approved_at"?: string | null,"award_key"?: string,"ceremony_id"?: string,"created_at"?: string,"enabled"?: boolean,"host_selection"?: Json | null,"id"?: string,"override"?: Json | null,"revealed_at"?: string | null,"selection_mode"?: string,"sort_order"?: number,"status"?: string,"unavailable_reason"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

@@ -16,6 +16,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
+  // Card fonts are read from disk at runtime; make sure they ship with the function.
+  outputFileTracingIncludes: { "/api/cards/[cardId]": ["./lib/sharing/fonts/*.woff"] },
   turbopack: {
     rules: {
       "*.css": {

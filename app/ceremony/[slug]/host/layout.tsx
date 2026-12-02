@@ -6,6 +6,8 @@ import { loadHostPage } from "@/lib/ceremony/page-guards";
 
 const HOST_NAV = [
   { href: "host", label: "Overview" },
+  { href: "host/awards", label: "Awards" },
+  { href: "host/ceremony", label: "Ceremony" },
   { href: "host/settings", label: "Settings" },
 ];
 

@@ -30,15 +30,18 @@ function labelOf(input: EngineInput) {
   return (e: Entry) => e.participantIds.map(name).join(" & ");
 }
 
-function commentaryFor(def: AwardDefinition, input: EngineInput, winners: RankedEntry[], chooser?: string): string[] {
+/** Renders commentary for one entry (also used for host overrides). */
+export function renderCommentary(def: AwardDefinition, input: EngineInput, entry: Entry, chooser?: string): string {
   const name = nameOf(input);
-  return winners.map((w) =>
-    pickCommentary(
-      def.commentary,
-      { ...w.vars, name: name(w.participantIds[0]), partner: w.participantIds[1] ? name(w.participantIds[1]) : undefined, chooser },
-      `${input.ceremonyId}:${def.key}:${w.participantIds.join("+")}`,
-    ),
+  return pickCommentary(
+    def.commentary,
+    { ...entry.vars, name: name(entry.participantIds[0]), partner: entry.participantIds[1] ? name(entry.participantIds[1]) : undefined, chooser },
+    `${input.ceremonyId}:${def.key}:${entry.participantIds.join("+")}`,
   );
+}
+
+function commentaryFor(def: AwardDefinition, input: EngineInput, winners: RankedEntry[], chooser?: string): string[] {
+  return winners.map((w) => renderCommentary(def, input, w, chooser));
 }
 
 function unavailable(def: AwardDefinition, mode: SelectionMode, reason: string, coverage: AwardResult["coverage"]): AwardResult {
