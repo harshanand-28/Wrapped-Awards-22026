@@ -31,7 +31,7 @@ export async function joinCeremonyAction(_: unknown, fd: FormData): Promise<Acti
   try {
     const raw = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
     const ip = await clientIp();
-    if (!(await rateLimit(`join:${ip}`, 30, 600))) return fail("Too many attempts. Please wait a few minutes.");
+    if (!(await rateLimit(`join:${ip}`, 60, 600))) return fail("Too many attempts. Please wait a few minutes.");
 
     const resolved = await resolveInvite(String(raw.token ?? ""));
     if (!resolved.ok) return fail(REASONS[resolved.reason]);

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { createCeremony, joinAsGuest, registerHost } from "./helpers";
+import { closeDevices, createCeremony, joinAsGuest, newDevice, registerHost } from "./helpers";
+
+test.afterEach(closeDevices);
 
 test("landing page presents the product and both calls to action", async ({ page }) => {
   await page.goto("/");
@@ -24,7 +26,7 @@ test("host registers, creates a ceremony, and guests join through the invitation
   await expect(guest.page.getByRole("link", { name: "Submit your Wrapped" })).toBeVisible();
 
   // Duplicate names are rejected within a ceremony.
-  const ctx2 = await browser.newContext();
+  const ctx2 = await newDevice(browser);
   const p2 = await ctx2.newPage();
   await p2.goto(inviteUrl);
   await p2.getByLabel("Your display name").fill("guest gia");
@@ -41,7 +43,7 @@ test("host registers, creates a ceremony, and guests join through the invitation
   await expect(guest.page).toHaveURL(new RegExp(`/ceremony/${slug}/participant`));
 
   // A stranger cannot see the ceremony at all.
-  const stranger = await (await browser.newContext()).newPage();
+  const stranger = await (await newDevice(browser)).newPage();
   await stranger.goto(`/ceremony/${slug}/participant`);
   await expect(stranger).toHaveURL(/\/login/);
 

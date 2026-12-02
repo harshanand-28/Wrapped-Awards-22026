@@ -45,16 +45,16 @@ export default function Home() {
             </Reveal>
             <ol className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map(({ Icon, title, body }, i) => (
-                <Reveal key={title} delay={i * 0.08}>
-                  <li className="panel h-full p-6">
+                <li key={title}>
+                  <Reveal delay={i * 0.08} className="panel h-full p-6">
                     <div className="flex items-center gap-3">
                       <span className="stat-number text-3xl text-gold/70">0{i + 1}</span>
                       <Icon className="size-5 text-pink" aria-hidden />
                     </div>
                     <h3 className="mt-5 font-display text-2xl">{title}</h3>
                     <p className="mt-2 text-muted">{body}</p>
-                  </li>
-                </Reveal>
+                  </Reveal>
+                </li>
               ))}
             </ol>
           </div>

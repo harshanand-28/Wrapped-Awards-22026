@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createCeremony, joinAsGuest, registerHost } from "./helpers";
+import { closeDevices, createCeremony, joinAsGuest, registerHost } from "./helpers";
+
+test.afterEach(closeDevices);
 
 async function fillManual(page: Page, data: { artists: string[]; songs: string[]; minutes?: string }) {
   await page.getByRole("radio", { name: /Type it in/ }).click();

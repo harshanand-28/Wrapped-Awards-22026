@@ -21,11 +21,15 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Phone-sized smoke run of the core flows (Chromium engine, mobile viewport + touch).
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /core-flow\.spec\.ts/ },
   ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120_000,
+    // Many accounts are created from one IP during tests; scale app rate limits for the test server only.
+    env: { RATE_LIMIT_MULTIPLIER: "50" },
   },
 });

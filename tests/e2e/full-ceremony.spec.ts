@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { createCeremony, joinAsGuest, registerHost } from "./helpers";
+import { closeDevices, createCeremony, joinAsGuest, newDevice, registerHost } from "./helpers";
+
+test.afterEach(closeDevices);
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 
@@ -120,10 +122,16 @@ test("a full ceremony: 10 guests, awards review, synchronised live show, publica
   await expect(guests[0].getByText("The envelopes are still sealed")).toBeVisible();
 
   // Two audience devices enter the lobby.
-  const [aud1, aud2] = [guests[0], guests[1]];
+  const [aud1, aud2, noSocket] = [guests[0], guests[1], guests[2]];
   await openStage(aud1, slug);
   await openStage(aud2, slug);
+  // A third device on a network that blocks WebSockets: it must still follow the show by polling.
+  await noSocket.routeWebSocket(/realtime/, (ws) => ws.close());
+  await openStage(noSocket, slug);
   await expect(aud1.getByText("The ceremony will begin shortly.")).toBeVisible();
+  // Both audience devices report an established realtime connection.
+  await expect(aud1.getByRole("status").filter({ hasText: /^Live$/ })).toBeVisible();
+  await expect(aud2.getByRole("status").filter({ hasText: /^Live$/ })).toBeVisible();
   // The audience has no controls.
   await expect(aud1.getByRole("toolbar", { name: "Host controls" })).toHaveCount(0);
 
@@ -141,6 +149,8 @@ test("a full ceremony: 10 guests, awards review, synchronised live show, publica
   await controls.getByRole("button", { name: "Start ceremony" }).click();
   await expect(aud1.getByRole("heading", { name: /THE WRAPPED AWARDS 2026/ })).toBeVisible();
   await expect(aud2.getByRole("heading", { name: /THE WRAPPED AWARDS 2026/ })).toBeVisible();
+  await expect(noSocket.getByRole("status").filter({ hasText: "Reconnecting…" })).toBeVisible();
+  await expect(noSocket.getByRole("heading", { name: /THE WRAPPED AWARDS 2026/ })).toBeVisible({ timeout: 10_000 });
 
   await controls.getByRole("button", { name: "First award" }).click();
   await expect(aud1.getByText("Award 1 of")).toBeVisible();
@@ -209,7 +219,7 @@ test("a full ceremony: 10 guests, awards review, synchronised live show, publica
   await expect(guests[3].getByText("Award 1 of")).toBeVisible();
 
   // Outsiders: private link works, plain URL doesn't, and no profiles are exposed.
-  const outsider = await (await browser.newContext()).newPage();
+  const outsider = await (await newDevice(browser)).newPage();
   await outsider.goto(privateLink);
   await expect(outsider.getByRole("heading", { name: "The winners" })).toBeVisible();
   await expect(outsider.getByRole("heading", { name: "The listeners" })).toHaveCount(0);

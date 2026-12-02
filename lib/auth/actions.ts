@@ -15,7 +15,7 @@ export async function registerAction(_: unknown, fd: FormData): Promise<ActionRe
   const parsed = registerSchema.safeParse(form(fd));
   if (!parsed.success) return invalid(parsed.error);
   const { displayName, email, password, next } = parsed.data;
-  if (!(await rateLimit(`register:${await clientIp()}`, 10, 600))) return fail("Too many attempts. Please wait a few minutes.");
+  if (!(await rateLimit(`register:${await clientIp()}`, 20, 600))) return fail("Too many attempts. Please wait a few minutes.");
 
   const supabase = await getServerSupabase();
   const { data: current } = await supabase.auth.getUser();

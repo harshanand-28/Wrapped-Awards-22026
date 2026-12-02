@@ -47,8 +47,15 @@ export async function clientIp(): Promise<string> {
 }
 
 /** Fixed-window rate limit stored in Postgres (works across serverless instances). */
+/**
+ * RATE_LIMIT_MULTIPLIER (server-only, default 1) scales every limit. It exists so
+ * automated test suites running from one IP can exercise many accounts; never
+ * raise it in production.
+ */
+const RATE_MULTIPLIER = Math.max(1, Number(process.env.RATE_LIMIT_MULTIPLIER ?? 1) || 1);
+
 export async function rateLimit(bucket: string, max: number, windowSeconds: number): Promise<boolean> {
-  const { data, error } = await getAdminSupabase().rpc("check_rate_limit", { p_bucket: bucket, p_max: max, p_window_seconds: windowSeconds });
+  const { data, error } = await getAdminSupabase().rpc("check_rate_limit", { p_bucket: bucket, p_max: max * RATE_MULTIPLIER, p_window_seconds: windowSeconds });
   if (error) {
     console.error("[rate-limit]", error.message);
     return true; // fail open on infrastructure errors; Supabase Auth has its own limits

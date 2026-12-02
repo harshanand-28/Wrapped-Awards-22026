@@ -1,4 +1,18 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+
+const devices: BrowserContext[] = [];
+
+/** A separate browser context = a separate "device" with its own session. Closed by closeDevices(). */
+export async function newDevice(browser: Browser, options?: Parameters<Browser["newContext"]>[0]) {
+  const context = await browser.newContext(options);
+  devices.push(context);
+  return context;
+}
+
+/** Call from test.afterEach so long suites don't accumulate browser processes. */
+export async function closeDevices() {
+  await Promise.all(devices.splice(0).map((c) => c.close().catch(() => undefined)));
+}
 import { randomUUID } from "node:crypto";
 
 export async function registerHost(page: Page, name = "Host Hera") {
@@ -26,7 +40,7 @@ export async function createCeremony(page: Page, name: string, opts: { hostJoins
 
 /** Joins as a brand-new guest in an isolated browser context (a separate "device"). */
 export async function joinAsGuest(browser: Browser, inviteUrl: string, name: string) {
-  const context = await browser.newContext();
+  const context = await newDevice(browser);
   const page = await context.newPage();
   await page.goto(inviteUrl);
   await page.getByLabel("Your display name").fill(name);

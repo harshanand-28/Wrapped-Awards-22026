@@ -21,8 +21,12 @@ const CUES: Partial<Record<LivePayload["phase"], Cue>> = {
   finale: "fanfare",
 };
 
-/** Safety net if realtime is unavailable; realtime normally delivers within ~100 ms. */
-const POLL_MS = 20_000;
+/**
+ * Polling safety net. Realtime normally delivers within ~100-350 ms; if the
+ * socket isn't connected (e.g. networks that block WebSockets) we poll quickly.
+ */
+const POLL_CONNECTED_MS = 20_000;
+const POLL_DISCONNECTED_MS = 3_000;
 
 export function LiveCeremony({ ceremonyId, slug, initial, isHost, exitHref }: { ceremonyId: string; slug: string; initial: ClientLiveView; isHost: boolean; exitHref: string }) {
   const [view, setView] = useState(initial);
@@ -76,19 +80,22 @@ export function LiveCeremony({ ceremonyId, slug, initial, isHost, exitHref }: { 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) void supabase.realtime.setAuth(session.access_token);
     });
-    const poll = setInterval(refetch, POLL_MS);
     const onVisible = () => document.visibilityState === "visible" && void refetch();
     window.addEventListener("online", refetch);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
-      clearInterval(poll);
       authListener.subscription.unsubscribe();
       window.removeEventListener("online", refetch);
       document.removeEventListener("visibilitychange", onVisible);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [ceremonyId, refetch]);
+
+  useEffect(() => {
+    const poll = setInterval(refetch, connected ? POLL_CONNECTED_MS : POLL_DISCONNECTED_MS);
+    return () => clearInterval(poll);
+  }, [connected, refetch]);
 
   // Sound: on by default; unlock on the first interaction if the browser requires it.
   useEffect(() => {
@@ -124,6 +131,8 @@ export function LiveCeremony({ ceremonyId, slug, initial, isHost, exitHref }: { 
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ action, version: versionRef.current }),
+          // Never leave the host's controls stuck on a hung request.
+          signal: AbortSignal.timeout(10_000),
         });
         const json = await res.json();
         if (res.ok) accept(json);
@@ -133,11 +142,12 @@ export function LiveCeremony({ ceremonyId, slug, initial, isHost, exitHref }: { 
         }
       } catch {
         setError("Connection problem — try again.");
+        void refetch();
       } finally {
         setSending(false);
       }
     },
-    [ceremonyId, accept, sending],
+    [ceremonyId, accept, sending, refetch],
   );
 
   // Host keyboard shortcuts: → / Space next, P pause/resume, R repeat, S skip.
