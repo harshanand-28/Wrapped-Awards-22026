@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * The Wrapped Awards — design tokens
+ * Luxury ceremony (gold, velvet) × music-energy gradients (pink, ember, purple).
+ * Contrast (on #111014): text-primary 18.9:1, text-muted 11.1:1, gold 9.4:1, pink 5.4:1.
+ */
+@theme {
+  --color-ink: #111014;
+  --color-plum: #1e1927;
+  --color-velvet: #33244a;
+  --color-velvet-light: #4a3569;
+  --color-gold: #d7b56d;
+  --color-gold-light: #f2d99a;
+  --color-gold-deep: #a8853f;
+  --color-pink: #e85d9e;
+  --color-ember: #ff8a4c;
+  --color-snow: #ffffff;
+  --color-muted: #c5bfca;
+  --color-faint: #8f879a;
+  --color-danger: #ff6b6b;
+  --color-success: #6fd6a0;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-card: 1.25rem;
+
+  --animate-shimmer: shimmer 3.5s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-sweep: sweep 9s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from { background-position: 200% center; }
+    to { background-position: -200% center; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes sweep {
+    0%, 100% { transform: rotate(-18deg); opacity: 0.55; }
+    50% { transform: rotate(18deg); opacity: 0.85; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-snow);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-gold) 45%, transparent);
+    color: var(--color-snow);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  input, textarea, select, button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* Metallic gold text for titles and trophies */
+  .text-gold-foil {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-gold-deep) 0%,
+      var(--color-gold-light) 22%,
+      var(--color-gold) 40%,
+      #fff3cf 52%,
+      var(--color-gold) 64%,
+      var(--color-gold-deep) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-energy {
+    background-image: linear-gradient(95deg, var(--color-pink), var(--color-ember));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-energy {
+    background-image: linear-gradient(120deg, var(--color-velvet) 0%, var(--color-pink) 55%, var(--color-ember) 100%);
+  }
+
+  .panel {
+    background: color-mix(in oklab, var(--color-plum) 82%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-gold) 16%, transparent);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  }
+
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
