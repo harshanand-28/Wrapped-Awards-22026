@@ -1,4 +1,4 @@
-import { allPairs, type MusicSets, type PairSimilarity } from "@/lib/compatibility/jaccard";
+import type { MusicSets, PairSimilarity } from "@/lib/compatibility/jaccard";
 import { classifyBollywood, countryName } from "./vocabulary";
 import { usableArtists, usableStat, usableTracks } from "./eligibility";
 import type { Direction } from "./ranking";
